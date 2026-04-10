@@ -1,0 +1,427 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Traduttore Farfallino</title>
+<link href="https://fonts.googleapis.com/css2?family=Fredoka+One&family=Nunito:wght@400;600;800&display=swap" rel="stylesheet">
+<style>
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+  :root {
+    --pink: #ff6eb4;
+    --yellow: #ffe53b;
+    --sky: #4fc3f7;
+    --mint: #69f0ae;
+    --purple: #b388ff;
+    --bg: #fff9f0;
+    --dark: #2b1d4e;
+  }
+
+  body {
+    font-family: 'Nunito', sans-serif;
+    background: var(--bg);
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    padding: 2rem 1rem;
+    overflow-x: hidden;
+  }
+
+  /* Floating bubbles background */
+  body::before {
+    content: '';
+    position: fixed;
+    inset: 0;
+    background:
+      radial-gradient(circle at 10% 20%, #ff6eb430 0%, transparent 25%),
+      radial-gradient(circle at 80% 10%, #4fc3f730 0%, transparent 25%),
+      radial-gradient(circle at 50% 80%, #b388ff30 0%, transparent 30%),
+      radial-gradient(circle at 90% 70%, #69f0ae30 0%, transparent 20%);
+    pointer-events: none;
+    z-index: 0;
+  }
+
+  .container {
+    position: relative;
+    z-index: 1;
+    width: 100%;
+    max-width: 680px;
+  }
+
+  h1 {
+    font-family: 'Fredoka One', cursive;
+    font-size: clamp(2.2rem, 8vw, 3.5rem);
+    color: var(--dark);
+    text-align: center;
+    letter-spacing: 1px;
+    margin-bottom: 0.3rem;
+  }
+
+  h1 span {
+    background: linear-gradient(135deg, var(--pink), var(--purple));
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    background-clip: text;
+  }
+
+  .subtitle {
+    text-align: center;
+    color: #7c6f9f;
+    font-size: 1rem;
+    font-weight: 600;
+    margin-bottom: 2.5rem;
+    letter-spacing: 0.5px;
+  }
+
+  .butterfly {
+    font-size: 1.6rem;
+    display: inline-block;
+    animation: flutter 2s ease-in-out infinite;
+  }
+
+  @keyframes flutter {
+    0%, 100% { transform: rotate(-5deg) scale(1); }
+    50% { transform: rotate(5deg) scale(1.15); }
+  }
+
+  .card {
+    background: white;
+    border-radius: 24px;
+    padding: 2rem;
+    box-shadow:
+      0 4px 0 #e0d4f7,
+      0 8px 32px rgba(43,29,78,0.08);
+    border: 2px solid #ede4ff;
+    margin-bottom: 1.5rem;
+  }
+
+  .card-label {
+    font-size: 0.75rem;
+    font-weight: 800;
+    text-transform: uppercase;
+    letter-spacing: 2px;
+    color: var(--purple);
+    margin-bottom: 0.7rem;
+    display: flex;
+    align-items: center;
+    gap: 0.4rem;
+  }
+
+  textarea {
+    width: 100%;
+    min-height: 120px;
+    border: 2px solid #ede4ff;
+    border-radius: 14px;
+    padding: 1rem;
+    font-family: 'Nunito', sans-serif;
+    font-size: 1.05rem;
+    color: var(--dark);
+    resize: vertical;
+    outline: none;
+    transition: border-color 0.2s;
+    background: #faf8ff;
+    line-height: 1.6;
+  }
+
+  textarea:focus {
+    border-color: var(--purple);
+    background: white;
+  }
+
+  textarea::placeholder {
+    color: #c4b5e8;
+    font-style: italic;
+  }
+
+  .btn-row {
+    display: flex;
+    gap: 0.8rem;
+    margin-top: 1.2rem;
+    flex-wrap: wrap;
+  }
+
+  button {
+    font-family: 'Fredoka One', cursive;
+    font-size: 1.1rem;
+    letter-spacing: 0.5px;
+    border: none;
+    border-radius: 50px;
+    padding: 0.7rem 1.8rem;
+    cursor: pointer;
+    transition: transform 0.15s, box-shadow 0.15s;
+    position: relative;
+    top: 0;
+  }
+
+  button:active { transform: translateY(2px); }
+
+  .btn-primary {
+    background: linear-gradient(135deg, var(--pink), var(--purple));
+    color: white;
+    box-shadow: 0 4px 0 #9c5fe0;
+    flex: 1;
+    min-width: 140px;
+  }
+
+  .btn-primary:hover {
+    box-shadow: 0 6px 0 #9c5fe0;
+    transform: translateY(-2px);
+  }
+
+  .btn-secondary {
+    background: #f0ebff;
+    color: var(--dark);
+    box-shadow: 0 4px 0 #d4c5f5;
+  }
+
+  .btn-secondary:hover {
+    box-shadow: 0 6px 0 #d4c5f5;
+    transform: translateY(-2px);
+  }
+
+  .result-box {
+    background: linear-gradient(135deg, #fff0fa, #f0f4ff);
+    border: 2px dashed var(--pink);
+    border-radius: 14px;
+    padding: 1rem 1.2rem;
+    font-size: 1.1rem;
+    color: var(--dark);
+    min-height: 60px;
+    line-height: 1.7;
+    font-weight: 600;
+    word-break: break-word;
+    white-space: pre-wrap;
+  }
+
+  .result-box.empty {
+    color: #c4b5e8;
+    font-style: italic;
+    font-weight: 400;
+    font-size: 0.95rem;
+  }
+
+  .legend {
+    background: #fffbef;
+    border: 2px solid var(--yellow);
+    border-radius: 18px;
+    padding: 1.2rem 1.5rem;
+    margin-top: 0.5rem;
+  }
+
+  .legend h3 {
+    font-family: 'Fredoka One', cursive;
+    color: var(--dark);
+    margin-bottom: 0.8rem;
+    font-size: 1.1rem;
+  }
+
+  .legend-grid {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.5rem;
+  }
+
+  .legend-item {
+    background: white;
+    border-radius: 10px;
+    padding: 0.3rem 0.8rem;
+    font-size: 0.9rem;
+    font-weight: 700;
+    color: var(--dark);
+    border: 2px solid #ffe08a;
+    display: flex;
+    align-items: center;
+    gap: 0.4rem;
+  }
+
+  .legend-item .arrow { color: var(--pink); }
+
+  .tag {
+    display: inline-block;
+    background: var(--mint);
+    color: var(--dark);
+    border-radius: 20px;
+    padding: 0.15rem 0.7rem;
+    font-size: 0.75rem;
+    font-weight: 800;
+    margin-left: 0.4rem;
+    vertical-align: middle;
+    letter-spacing: 0.5px;
+  }
+
+  /* Mode toggle */
+  .mode-toggle {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.8rem;
+    margin-bottom: 2rem;
+    background: white;
+    border-radius: 50px;
+    padding: 0.4rem;
+    box-shadow: 0 2px 0 #e0d4f7, 0 4px 16px rgba(43,29,78,0.08);
+    border: 2px solid #ede4ff;
+  }
+
+  .mode-btn {
+    font-family: 'Fredoka One', cursive;
+    font-size: 0.95rem;
+    border: none;
+    border-radius: 50px;
+    padding: 0.5rem 1.3rem;
+    cursor: pointer;
+    transition: all 0.2s;
+    color: #9c8dc0;
+    background: transparent;
+    box-shadow: none;
+    top: 0;
+    flex: 1;
+  }
+
+  .mode-btn.active {
+    background: linear-gradient(135deg, var(--pink), var(--purple));
+    color: white;
+    box-shadow: 0 3px 0 #9c5fe0;
+  }
+
+  .mode-btn:hover:not(.active) {
+    background: #f0ebff;
+    color: var(--dark);
+    transform: none;
+    box-shadow: none;
+  }
+
+  .swap-icon {
+    font-size: 1.2rem;
+    color: var(--purple);
+    flex-shrink: 0;
+  }
+
+  @media (max-width: 480px) {
+    .card { padding: 1.3rem; }
+    button { font-size: 1rem; padding: 0.6rem 1.3rem; }
+    .mode-btn { font-size: 0.85rem; padding: 0.45rem 0.9rem; }
+  }
+</style>
+</head>
+<body>
+
+<div class="container">
+  <h1><span>Farfallino</span> 🦋</h1>
+  <p class="subtitle">Traduttore bidirezionale del linguaggio segreto</p>
+
+  <!-- Mode Toggle -->
+  <div class="mode-toggle">
+    <button class="mode-btn active" id="btn-ita-far" onclick="setMode('ita-far')">🇮🇹 Italiano → 🦋 Farfallino</button>
+    <span class="swap-icon">⇄</span>
+    <button class="mode-btn" id="btn-far-ita" onclick="setMode('far-ita')">🦋 Farfallino → 🇮🇹 Italiano</button>
+  </div>
+
+  <div class="card">
+    <div class="card-label" id="input-label">🇮🇹 Testo in italiano</div>
+    <textarea id="input" placeholder="Scrivi qui il testo italiano..."></textarea>
+    <div class="btn-row">
+      <button class="btn-primary" onclick="traduci()" id="btn-traduci">✨ Traduci in farfallino</button>
+      <button class="btn-secondary" onclick="pulisci()">🗑 Pulisci</button>
+    </div>
+  </div>
+
+  <div class="card">
+    <div class="card-label" id="output-label">🦋 Traduzione in farfallino <span class="tag">risultato</span></div>
+    <div class="result-box empty" id="output">Il risultato apparirà qui...</div>
+  </div>
+
+  <div class="legend">
+    <h3>📖 Regola del farfallino</h3>
+    <p style="font-size:0.9rem; color:#6b5b95; margin-bottom:0.8rem; font-weight:600;">
+      Ogni vocale viene sostituita con <strong>vocale + F + vocale</strong>:
+    </p>
+    <div class="legend-grid">
+      <div class="legend-item">A <span class="arrow">↔</span> AFA</div>
+      <div class="legend-item">E <span class="arrow">↔</span> EFE</div>
+      <div class="legend-item">I <span class="arrow">↔</span> IFI</div>
+      <div class="legend-item">O <span class="arrow">↔</span> OFO</div>
+      <div class="legend-item">U <span class="arrow">↔</span> UFU</div>
+    </div>
+  </div>
+</div>
+
+<script>
+  let currentMode = 'ita-far'; // 'ita-far' or 'far-ita'
+
+  function setMode(mode) {
+    currentMode = mode;
+    pulisci();
+
+    const btnItaFar = document.getElementById('btn-ita-far');
+    const btnFarIta = document.getElementById('btn-far-ita');
+    const inputLabel = document.getElementById('input-label');
+    const outputLabel = document.getElementById('output-label');
+    const btnTraduci = document.getElementById('btn-traduci');
+    const input = document.getElementById('input');
+
+    if (mode === 'ita-far') {
+      btnItaFar.classList.add('active');
+      btnFarIta.classList.remove('active');
+      inputLabel.textContent = '🇮🇹 Testo in italiano';
+      outputLabel.innerHTML = '🦋 Traduzione in farfallino <span class="tag">risultato</span>';
+      btnTraduci.textContent = '✨ Traduci in farfallino';
+      input.placeholder = 'Scrivi qui il testo italiano...';
+    } else {
+      btnFarIta.classList.add('active');
+      btnItaFar.classList.remove('active');
+      inputLabel.textContent = '🦋 Testo in farfallino';
+      outputLabel.innerHTML = '🇮🇹 Traduzione italiana <span class="tag">risultato</span>';
+      btnTraduci.textContent = '✨ Traduci in italiano';
+      input.placeholder = 'Scrivifi quifi il tufuo tefestofо ifi farfafallifinofo...';
+    }
+  }
+
+  function traduci() {
+    const input = document.getElementById('input').value.trim();
+    const output = document.getElementById('output');
+
+    if (!input) {
+      output.textContent = 'Inserisci del testo da tradurre!';
+      output.className = 'result-box empty';
+      return;
+    }
+
+    const risultato = currentMode === 'ita-far' ? toFarfallino(input) : fromFarfallino(input);
+    output.textContent = risultato;
+    output.className = 'result-box';
+  }
+
+  function toFarfallino(text) {
+    return text.replace(/[aeiouAEIOU]/g, v => {
+      const lower = v.toLowerCase();
+      const triple = lower + 'f' + lower;
+      return v === v.toUpperCase() ? triple.toUpperCase() : triple;
+    });
+  }
+
+  function fromFarfallino(text) {
+    return text
+      .replace(/[Aa][Ff][Aa]/g, m => m[0] === m[0].toUpperCase() ? 'A' : 'a')
+      .replace(/[Ee][Ff][Ee]/g, m => m[0] === m[0].toUpperCase() ? 'E' : 'e')
+      .replace(/[Ii][Ff][Ii]/g, m => m[0] === m[0].toUpperCase() ? 'I' : 'i')
+      .replace(/[Oo][Ff][Oo]/g, m => m[0] === m[0].toUpperCase() ? 'O' : 'o')
+      .replace(/[Uu][Ff][Uu]/g, m => m[0] === m[0].toUpperCase() ? 'U' : 'u');
+  }
+
+  function pulisci() {
+    document.getElementById('input').value = '';
+    const output = document.getElementById('output');
+    output.textContent = 'Il risultato apparirà qui...';
+    output.className = 'result-box empty';
+  }
+
+  document.getElementById('input').addEventListener('keydown', e => {
+    if (e.key === 'Enter' && e.ctrlKey) traduci();
+  });
+</script>
+</body>
+</html>
